@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Library Book Management</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background-color: #f0f8ff;
+    }
+    h1 {
+      color: #333;
+    }
+    input, button {
+      margin: 5px;
+      padding: 8px;
+    }
+    .output {
+      margin-top: 20px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 5px;
+    }
+    .book {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📖 Library Book Management System</h1>
+
+  <input type="text" id="title" placeholder="Book Title">
+  <input type="text" id="author" placeholder="Author">
+  <button onclick="addBook()">Add Book</button>
+  <button onclick="issueBook()">Issue Book</button>
+  <button onclick="returnBook()">Return Book</button>
+  <input type="text" id="search" placeholder="Search Title">
+  <button onclick="searchBook()">Search Book</button>
+  <button onclick="listBooks()">List All Books</button>
+
+  <div class="output" id="output"></div>
+
+  <script>
+    // Global scope
+    var books = [];
+
+    // Hoisting example
+    listBooks(); // Called before definition (hoisted)
+    console.log(hoistedVar); // undefined
+    var hoistedVar = "Hoisted with var";
+    // console.log(hoistedLet); // Error
+    let hoistedLet = "Let not hoisted";
+    const hoistedConst = "Const not hoisted";
+
+    // Function Declaration with default parameters
+    function addBook(title = "Untitled", author = "Unknown") {
+      const inputTitle = document.getElementById("title").value || title;
+      const inputAuthor = document.getElementById("author").value || author;
+
+      let book = {
+        title: inputTitle,
+        author: inputAuthor,
+        issued: false
+      };
+
+      books.push(book); // push()
+      alert("Book added!");
+    }
+
+    // Function Expression
+    const issueBook = function(title = "Untitled") {
+      const inputTitle = document.getElementById("title").value || title;
+
+      for (let i = 0; i < books.length; i++) {
+        if (books[i].title === inputTitle && !books[i].issued) {
+          // Block scope
+          let confirmIssue = true;
+          if (confirmIssue) {
+            books[i].issued = true;
+            alert(`Book "${inputTitle}" issued.`);
+            return;
+          }
+        }
+      }
+      alert("Book not available or already issued.");
+    };
+
+    // Arrow Function
+    const returnBook = (title = "Untitled") => {
+      const inputTitle = document.getElementById("title").value || title;
+
+      for (let i = 0; i < books.length; i++) {
+        if (books[i].title === inputTitle && books[i].issued) {
+          books[i].issued = false;
+          alert(`Book "${inputTitle}" returned.`);
+          return;
+        }
+      }
+      alert("Book not found or not issued.");
+    };
+
+    // Search Book
+    function searchBook(title = "Untitled") {
+      const inputTitle = document.getElementById("search").value || title;
+      const found = books.map(b => b.title).includes(inputTitle); // includes()
+      document.getElementById("output").innerHTML = found
+        ? `✅ Book "${inputTitle}" is in the library.`
+        : `❌ Book "${inputTitle}" not found.`;
+    }
+
+    // List Books
+    function listBooks() {
+      const output = document.getElementById("output");
+      output.innerHTML = "";
+
+      // filter() → Available books
+      const available = books.filter(b => !b.issued);
+
+      // reduce() → Total issued
+      const totalIssued = books.reduce((count, b) => b.issued ? count + 1 : count, 0);
+
+      // every() → All returned?
+      const allReturned = books.every(b => !b.issued);
+
+      // map() → Titles only
+      const titles = books.map(b => b.title);
+
+      books.forEach(b => {
+        const div = document.createElement("div");
+        div.className = "book";
+        div.textContent = `📘 ${b.title} by ${b.author} — ${b.issued ? "Issued" : "Available"}`;
+        output.appendChild(div);
+      });
+
+      output.innerHTML += `<hr><strong>Total Books:</strong> ${books.length}<br>`;
+      output.innerHTML += `<strong>Available:</strong> ${available.length}<br>`;
+      output.innerHTML += `<strong>Issued:</strong> ${totalIssued}<br>`;
+      output.innerHTML += `<strong>All Returned:</strong> ${allReturned ? "Yes" : "No"}<br>`;
+      output.innerHTML += `<strong>Titles:</strong> ${titles.join(", ")}`;
+    }
+
+    // Remove damaged book using splice()
+    function removeDamaged(title) {
+      const index = books.findIndex(b => b.title === title);
+      if (index !== -1) {
+        books.splice(index, 1); // splice()
+        alert(`Book "${title}" removed as damaged.`);
+      }
+    }
+    function addBook() {
+  const inputTitle = document.getElementById("title").value.trim();
+  const inputAuthor = document.getElementById("author").value.trim();
+
+  // ✅ Validate inputs before adding
+  if (inputTitle === "" || inputAuthor === "") {
+    alert("❌ Please fill out both Title and Author fields correctly.");
+    return;
+  }
+
+  let book = {
+    title: inputTitle,
+    author: inputAuthor,
+    issued: false
+  };
+
+  books.push(book); // push()
+  alert(`✅ Book "${inputTitle}" added!`);
+}
+  </script>
+</body>
+</html>
